@@ -1,0 +1,97 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "The day's stories, in context";
+}
+
+<div class="news-home">
+    <div class="edition-bar">
+        <span class="edition-dot" aria-hidden="true"></span>
+        <span>Independent perspective. Clear reporting.</span>
+        <span class="edition-date">Your daily briefing</span>
+    </div>
+
+    <section class="lead-story" aria-labelledby="lead-title">
+        <div class="lead-copy">
+            <p class="eyebrow">The big picture</p>
+            <h1 id="lead-title">The day's stories,<br />in <span>context.</span></h1>
+            <p class="lead-description">A thoughtful look at the people, decisions and ideas shaping our world.</p>
+            <a class="story-link" href="#latest">Explore today's briefing <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="lead-art" role="img" aria-label="Abstract illustration of a sunrise over a rolling landscape">
+            <div class="art-sun"></div>
+            <div class="art-orbit art-orbit-one"></div>
+            <div class="art-orbit art-orbit-two"></div>
+            <div class="art-hill art-hill-back"></div>
+            <div class="art-hill art-hill-front"></div>
+            <span class="art-caption">A new day<br />begins here</span>
+        </div>
+    </section>
+
+    <section class="latest-section" id="latest" aria-labelledby="latest-title">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Stay in the know</p>
+                <h2 id="latest-title">The latest</h2>
+            </div>
+            <a class="text-link" href="#topics">Browse by topic <span aria-hidden="true">↘</span></a>
+        </div>
+
+        <div class="story-grid">
+            <article class="story-card story-card-feature">
+                <div class="story-art story-art-civic" aria-hidden="true">
+                    <span class="art-sun-small"></span>
+                    <span class="art-building"></span>
+                </div>
+                <div class="story-content">
+                    <p class="story-category">Politics <span>·</span> 6 min read</p>
+                    <h3>What to watch in Westminster this week</h3>
+                    <p>A concise guide to the conversations and decisions on the agenda.</p>
+                    <a class="card-link" href="#topics" aria-label="Explore politics stories">Read the story <span aria-hidden="true">→</span></a>
+                </div>
+            </article>
+
+            <article class="story-card">
+                <div class="story-art story-art-world" aria-hidden="true">
+                    <span class="world-circle"></span>
+                    <span class="world-line world-line-one"></span>
+                    <span class="world-line world-line-two"></span>
+                </div>
+                <div class="story-content">
+                    <p class="story-category">World <span>·</span> 4 min read</p>
+                    <h3>Understanding the stories beyond our borders</h3>
+                    <p>Key context for the global issues making headlines.</p>
+                    <a class="card-link" href="#topics" aria-label="Explore world stories">Read the story <span aria-hidden="true">→</span></a>
+                </div>
+            </article>
+
+            <article class="story-card">
+                <div class="story-art story-art-business" aria-hidden="true">
+                    <span class="business-bar business-bar-one"></span>
+                    <span class="business-bar business-bar-two"></span>
+                    <span class="business-bar business-bar-three"></span>
+                    <span class="business-line"></span>
+                </div>
+                <div class="story-content">
+                    <p class="story-category">Business <span>·</span> 5 min read</p>
+                    <h3>The trends shaping everyday life and work</h3>
+                    <p>People, markets and the choices that affect us all.</p>
+                    <a class="card-link" href="#topics" aria-label="Explore business stories">Read the story <span aria-hidden="true">→</span></a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="topics-section" id="topics" aria-labelledby="topics-title">
+        <div class="topics-intro">
+            <p class="eyebrow">Find your focus</p>
+            <h2 id="topics-title">A little more of what matters to you.</h2>
+        </div>
+        <div class="topic-list">
+            <a href="#latest">Politics <span aria-hidden="true">↗</span></a>
+            <a href="#latest">World <span aria-hidden="true">↗</span></a>
+            <a href="#latest">Business <span aria-hidden="true">↗</span></a>
+            <a href="#latest">Culture <span aria-hidden="true">↗</span></a>
+        </div>
+    </section>
+</div>

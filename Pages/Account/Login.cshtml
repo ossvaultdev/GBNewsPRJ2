@@ -1,0 +1,43 @@
+@page
+@model GBNews_PRJ1.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+<section class="auth-page">
+    <div class="auth-card">
+        <p class="eyebrow">Your GB News account</p>
+        <h1>Welcome back.</h1>
+        <p class="auth-intro">Sign in to continue to your account.</p>
+
+        <form method="post" class="auth-form">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+
+            <div class="auth-field">
+                <label asp-for="Input.Email"></label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" autofocus />
+                <span asp-validation-for="Input.Email" class="field-validation"></span>
+            </div>
+
+            <div class="auth-field">
+                <label asp-for="Input.Password"></label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Input.Password" class="field-validation"></span>
+            </div>
+
+            <label class="remember-option">
+                <input asp-for="Input.RememberMe" />
+                <span>Keep me signed in</span>
+            </label>
+
+            <button type="submit" class="auth-submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+
+        <p class="auth-switch">New here? <a asp-page="/Account/Register" asp-route-returnUrl="@Model.ReturnUrl">Create an account</a></p>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

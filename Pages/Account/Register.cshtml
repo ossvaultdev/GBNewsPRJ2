@@ -1,0 +1,45 @@
+@page
+@model GBNews_PRJ1.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Create an account";
+}
+
+<section class="auth-page">
+    <div class="auth-card">
+        <p class="eyebrow">Join the conversation</p>
+        <h1>Create your account.</h1>
+        <p class="auth-intro">Sign up to get started with GB News.</p>
+
+        <form method="post" class="auth-form">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+
+            <div class="auth-field">
+                <label asp-for="Input.Email"></label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="email" autofocus />
+                <span asp-validation-for="Input.Email" class="field-validation"></span>
+            </div>
+
+            <div class="auth-field">
+                <label asp-for="Input.Password"></label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Input.Password" class="field-validation"></span>
+                <small class="field-hint">At least 8 characters, including an uppercase letter, a lowercase letter and a number.</small>
+            </div>
+
+            <div class="auth-field">
+                <label asp-for="Input.ConfirmPassword"></label>
+                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Input.ConfirmPassword" class="field-validation"></span>
+            </div>
+
+            <button type="submit" class="auth-submit">Create account <span aria-hidden="true">→</span></button>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a asp-page="/Account/Login" asp-route-returnUrl="@Model.ReturnUrl">Sign in</a></p>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
