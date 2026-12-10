@@ -92,25 +92,61 @@
                 </table>
             </div>
 
-            @if (Model.Results.Count > 0)
+            @if (Model.ResultDisplays.Count > 0)
             {
                 <h2 style="margin-top:24px">Execution results</h2>
-                <div class="dprm-table-wrap">
-                    <table class="dprm-table">
-                        <thead><tr><th>REQUEST</th><th>STATUS</th><th>EXECUTED</th><th>CONTENT</th></tr></thead>
-                        <tbody>
-                            @foreach (var result in Model.Results)
+                @for (var resultIndex = 0; resultIndex < Model.ResultDisplays.Count; resultIndex++)
+                {
+                    var resultDisplay = Model.ResultDisplays[resultIndex];
+                    <details class="dprm-result" open="@(resultIndex == 0 ? "open" : null)">
+                        <summary>
+                            <strong>@resultDisplay.Result.RequestName</strong>
+                            <span>HTTP @resultDisplay.Result.StatusCode</span>
+                            <time>@resultDisplay.Result.ExecutedAt.ToLocalTime().ToString("g")</time>
+                        </summary>
+                        @if (resultDisplay.Tables.Count > 0)
+                        {
+                            @for (var tableIndex = 0; tableIndex < resultDisplay.Tables.Count; tableIndex++)
                             {
-                                <tr>
-                                    <td>@result.RequestName</td>
-                                    <td>@result.StatusCode</td>
-                                    <td>@result.ExecutedAt.ToLocalTime().ToString("g")</td>
-                                    <td><pre style="max-width:600px;max-height:120px;overflow:auto;margin:0">@result.TransformedContent.Substring(0, Math.Min(result.TransformedContent.Length, 1200))</pre></td>
-                                </tr>
+                                var dataTable = resultDisplay.Tables[tableIndex];
+                                <details class="dprm-result-table" open="@(tableIndex == 0 ? "open" : null)">
+                                    <summary>@dataTable.Name <span>(@dataTable.Rows.Count rows)</span></summary>
+                                    <div class="dprm-table-wrap">
+                                        <table class="dprm-table">
+                                            <thead>
+                                                <tr>
+                                                    @foreach (var column in dataTable.Columns)
+                                                    {
+                                                        <th>@column</th>
+                                                    }
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var row in dataTable.Rows)
+                                                {
+                                                    <tr>
+                                                        @foreach (var column in dataTable.Columns)
+                                                        {
+                                                            <td>@(row.TryGetValue(column, out var value) ? value : "")</td>
+                                                        }
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </details>
                             }
-                        </tbody>
-                    </table>
-                </div>
+                        }
+                        else if (resultDisplay.RawContent is not null)
+                        {
+                            <pre class="dprm-raw-result">@resultDisplay.RawContent</pre>
+                        }
+                        else
+                        {
+                            <p class="dprm-empty">No tabular data was returned.</p>
+                        }
+                    </details>
+                }
             }
 
             <dialog id="requestDialog" style="width:min(820px,90vw)">

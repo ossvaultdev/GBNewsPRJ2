@@ -317,6 +317,28 @@ body > .container {
 .dprm-table th { background: #252424; color: #fff; text-align: left; }
 .dprm-table th, .dprm-table td { padding: 9px 10px; border-bottom: 1px solid #ddd; }
 .dprm-table tr:nth-child(even) td { background: #e9e9e7; }
+.dprm-result { margin-top: 12px; border: 1px solid var(--dprm-border); background: #fff; }
+.dprm-result > summary,
+.dprm-result-table > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  cursor: pointer;
+  list-style-position: inside;
+}
+.dprm-result > summary { background: #e5e6e5; }
+.dprm-result > summary span,
+.dprm-result > summary time,
+.dprm-result-table > summary span { color: #686c6a; font-size: 12px; }
+.dprm-result > summary time { margin-left: auto; }
+.dprm-result-table { margin: 10px 12px; border: 1px solid var(--dprm-border); }
+.dprm-result-table > summary { background: #f1f1f1; font-weight: 700; }
+.dprm-result-table .dprm-table-wrap { max-height: 520px; }
+.dprm-result-table .dprm-table { min-width: max-content; }
+.dprm-result-table .dprm-table th { position: sticky; top: 0; z-index: 1; }
+.dprm-result-table .dprm-table td { max-width: 420px; overflow-wrap: anywhere; vertical-align: top; }
+.dprm-raw-result { max-height: 520px; overflow: auto; margin: 12px; padding: 12px; background: #f3f3f2; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .dprm-form-grid {
   display: grid;

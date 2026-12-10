@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 using GBNews_PRJ1.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -34,6 +35,7 @@ public class AcquisitionModel : PageModel
     public DprmWorkspace? Workspace { get; private set; }
     public List<DprmApiRequest> Requests { get; private set; } = [];
     public List<DprmAcquisitionResult> Results { get; private set; } = [];
+    public List<AcquisitionResultDisplay> ResultDisplays { get; private set; } = [];
     public string? Status { get; private set; }
 
     public async Task<IActionResult> OnGetAsync()
@@ -63,10 +65,118 @@ public class AcquisitionModel : PageModel
         Results = await _db.DprmAcquisitionResults
             .Where(x => x.WorkspaceId == Workspace.Id)
             .OrderByDescending(x => x.ExecutedAt)
-            .Take(20)
+            .Take(5)
             .ToListAsync();
+        ResultDisplays = Results
+            .Select(CreateResultDisplay)
+            .ToList();
 
         return Page();
+    }
+
+    private static AcquisitionResultDisplay CreateResultDisplay(DprmAcquisitionResult result)
+    {
+        var display = new AcquisitionResultDisplay
+        {
+            Result = result
+        };
+
+        try
+        {
+            using var document = JsonDocument.Parse(result.TransformedContent);
+            ExtractTables(document.RootElement, string.Empty, display.Tables);
+        }
+        catch (JsonException)
+        {
+            display.RawContent = result.TransformedContent;
+        }
+
+        return display;
+    }
+
+    private static void ExtractTables(
+        JsonElement element,
+        string path,
+        List<AcquisitionDataTable> tables)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in element.EnumerateObject())
+            {
+                var childPath = string.IsNullOrEmpty(path)
+                    ? property.Name
+                    : $"{path}.{property.Name}";
+                ExtractTables(property.Value, childPath, tables);
+            }
+
+            return;
+        }
+
+        if (element.ValueKind != JsonValueKind.Array)
+        {
+            return;
+        }
+
+        var table = tables.FirstOrDefault(x => x.Name == path);
+        if (table is null)
+        {
+            table = new AcquisitionDataTable { Name = string.IsNullOrEmpty(path) ? "data" : path };
+            tables.Add(table);
+        }
+
+        foreach (var item in element.EnumerateArray())
+        {
+            if (item.ValueKind == JsonValueKind.Object)
+            {
+                var row = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (var property in item.EnumerateObject())
+                {
+                    if (!table.Columns.Contains(property.Name, StringComparer.Ordinal))
+                    {
+                        table.Columns.Add(property.Name);
+                    }
+
+                    row[property.Name] = property.Value.ValueKind is JsonValueKind.Object or JsonValueKind.Array
+                        ? property.Value.GetRawText()
+                        : property.Value.ToString();
+
+                    var childPath = $"{path}.{property.Name}";
+                    ExtractTables(property.Value, childPath, tables);
+                }
+
+                table.Rows.Add(row);
+            }
+            else if (item.ValueKind == JsonValueKind.Array)
+            {
+                ExtractTables(item, path, tables);
+            }
+            else
+            {
+                if (!table.Columns.Contains("Value", StringComparer.Ordinal))
+                {
+                    table.Columns.Add("Value");
+                }
+
+                table.Rows.Add(new Dictionary<string, string>(StringComparer.Ordinal)
+                {
+                    ["Value"] = item.ToString()
+                });
+            }
+        }
+    }
+
+    public class AcquisitionResultDisplay
+    {
+        public required DprmAcquisitionResult Result { get; init; }
+        public List<AcquisitionDataTable> Tables { get; } = [];
+        public string? RawContent { get; set; }
+    }
+
+    public class AcquisitionDataTable
+    {
+        public required string Name { get; init; }
+        public List<string> Columns { get; } = [];
+        public List<Dictionary<string, string>> Rows { get; } = [];
     }
 
     public async Task<IActionResult> OnPostSaveAsync(int? id)
