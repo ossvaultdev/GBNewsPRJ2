@@ -2,15 +2,16 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using GBNews_PRJ1.Data;
 
 namespace GBNews_PRJ1.Pages.Account;
 
 [Authorize]
 public class LogoutModel : PageModel
 {
-    private readonly SignInManager<IdentityUser> _signInManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
 
-    public LogoutModel(SignInManager<IdentityUser> signInManager)
+    public LogoutModel(SignInManager<ApplicationUser> signInManager)
     {
         _signInManager = signInManager;
     }

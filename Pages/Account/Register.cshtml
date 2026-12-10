@@ -15,6 +15,48 @@
             <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
 
             <div class="auth-field">
+                <label asp-for="Input.FirstName"></label>
+                <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
+                <span asp-validation-for="Input.FirstName" class="field-validation"></span>
+            </div>
+
+            <div class="auth-field">
+                <label asp-for="Input.LastName"></label>
+                <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
+                <span asp-validation-for="Input.LastName" class="field-validation"></span>
+            </div>
+
+            <div class="auth-field">
+                <label asp-for="Input.Street"></label>
+                <input asp-for="Input.Street" class="form-control" autocomplete="address-line1" />
+                <span asp-validation-for="Input.Street" class="field-validation"></span>
+            </div>
+
+            <div class="auth-field">
+                <label asp-for="Input.HouseNumber"></label>
+                <input asp-for="Input.HouseNumber" class="form-control" />
+                <span asp-validation-for="Input.HouseNumber" class="field-validation"></span>
+            </div>
+
+            <div class="auth-field">
+                <label asp-for="Input.City"></label>
+                <input asp-for="Input.City" class="form-control" autocomplete="address-level2" />
+                <span asp-validation-for="Input.City" class="field-validation"></span>
+            </div>
+
+            <div class="auth-field">
+                <label asp-for="Input.Country"></label>
+                <input asp-for="Input.Country" class="form-control" autocomplete="country-name" />
+                <span asp-validation-for="Input.Country" class="field-validation"></span>
+            </div>
+
+            <div class="auth-field">
+                <label asp-for="Input.PhoneNumber"></label>
+                <input asp-for="Input.PhoneNumber" class="form-control" autocomplete="tel" />
+                <span asp-validation-for="Input.PhoneNumber" class="field-validation"></span>
+            </div>
+
+            <div class="auth-field">
                 <label asp-for="Input.Email"></label>
                 <input asp-for="Input.Email" class="form-control" autocomplete="email" autofocus />
                 <span asp-validation-for="Input.Email" class="field-validation"></span>
