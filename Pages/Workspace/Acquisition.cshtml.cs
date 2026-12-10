@@ -111,12 +111,12 @@ public class AcquisitionModel : PageModel
         request.Name = Input.Name.Trim();
         request.Url = Input.Url.Trim();
         request.Method = Input.Method.Trim().ToUpperInvariant();
-        request.Headers = Input.Headers.Trim();
-        request.Query = Input.Query.Trim();
-        request.Description = Input.Description.Trim();
-        request.ValidKey = Input.ValidKey.Trim();
-        request.StartKey = Input.StartKey.Trim();
-        request.EndKey = Input.EndKey.Trim();
+        request.Headers = Input.Headers?.Trim() ?? string.Empty;
+        request.Query = Input.Query?.Trim() ?? string.Empty;
+        request.Description = Input.Description?.Trim() ?? string.Empty;
+        request.ValidKey = Input.ValidKey?.Trim() ?? string.Empty;
+        request.StartKey = Input.StartKey?.Trim() ?? string.Empty;
+        request.EndKey = Input.EndKey?.Trim() ?? string.Empty;
 
         await _db.SaveChangesAsync();
         return RedirectToPage(new { workspaceId = WorkspaceId });
@@ -280,21 +280,21 @@ public class AcquisitionModel : PageModel
         public string Method { get; set; } = "GET";
 
         [StringLength(2000)]
-        public string Headers { get; set; } = string.Empty;
+        public string? Headers { get; set; } = string.Empty;
 
         [StringLength(2000)]
-        public string Query { get; set; } = string.Empty;
+        public string? Query { get; set; } = string.Empty;
 
         [StringLength(500)]
-        public string Description { get; set; } = string.Empty;
+        public string? Description { get; set; } = string.Empty;
 
         [StringLength(500)]
-        public string ValidKey { get; set; } = string.Empty;
+        public string? ValidKey { get; set; } = string.Empty;
 
         [StringLength(500)]
-        public string StartKey { get; set; } = string.Empty;
+        public string? StartKey { get; set; } = string.Empty;
 
         [StringLength(500)]
-        public string EndKey { get; set; } = string.Empty;
+        public string? EndKey { get; set; } = string.Empty;
     }
 }
