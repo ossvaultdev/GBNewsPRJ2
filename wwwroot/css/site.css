@@ -362,13 +362,19 @@ body > .container {
 
 .dprm-field { display: grid; gap: 5px; }
 .dprm-field label { font-size: 11px; font-weight: 800; }
-.dprm-field input, .dprm-field select {
+.dprm-field input, .dprm-field select, .dprm-field textarea {
   min-height: 38px;
   width: 100%;
   border: 1px solid #bbb;
   border-radius: 2px;
   padding: 6px 8px;
 }
+.dprm-field textarea { min-height: 84px; resize: vertical; }
+.dprm-help { max-width: 900px; color: #606462; line-height: 1.5; }
+.dprm-transform-section { margin: 20px 0; padding: 16px; border: 1px solid var(--dprm-border); background: #f8f8f7; }
+.dprm-transform-section h2 { margin: 0 0 6px; font-size: 18px; }
+.dprm-transform-section > p { color: #666; font-size: 13px; }
+.dprm-form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
 
 .dprm-status { padding: 10px 12px; margin-bottom: 12px; background: #e1e3e1; font-size: 13px; }
 .dprm-status.error { background: #eadada; color: #782424; }

@@ -8,6 +8,12 @@
     <aside class="dprm-sidebar">
         <h2>@Model.Workspace?.Name</h2>
         <a asp-page="/Workspace/Index" asp-route-workspaceId="@Model.WorkspaceId">WORKSPACES</a>
+        @foreach (var dataSet in Model.SavedDataSets)
+        {
+            <a asp-page="/Workspace/Transformation"
+               asp-route-workspaceId="@Model.WorkspaceId"
+               asp-route-datasetId="@dataSet.Id">@dataSet.Name</a>
+        }
     </aside>
     <main class="dprm-main">
         <header class="dprm-stagebar">
@@ -27,59 +33,187 @@
         <div class="dprm-content">
             @if (!string.IsNullOrEmpty(Model.Status))
             {
-                <div class="dprm-status">@Model.Status</div>
+                <div class="dprm-status error">@Model.Status</div>
             }
             <div class="dprm-title-row">
                 <h1>TRANSFORMATION - @Model.Workspace?.Name</h1>
             </div>
-            @if (Model.Results.Count == 0)
+            <p class="dprm-help">
+                Source acquisition data remains unchanged. Each operation saves a separate derived dataset,
+                which can be reused here or exported from Exploitation.
+            </p>
+
+            @if (Model.SourceTables.Count == 0)
             {
-                <div class="dprm-empty">Execute at least one acquisition request first.</div>
+                <div class="dprm-empty">Execute an acquisition request that returns a JSON array of records first.</div>
             }
             else
             {
-                <div class="dprm-tabs">
-                    @foreach (var result in Model.Results)
-                    {
-                        <a class="dprm-tab @(result.Id == Model.Result?.Id ? "selected" : "")"
-                           asp-page="/Workspace/Transformation"
-                           asp-route-workspaceId="@Model.WorkspaceId"
-                           asp-route-resultId="@result.Id">@result.RequestName</a>
-                    }
-                </div>
-
-                <div class="dprm-table-wrap">
-                    @if (Model.Columns.Count == 0)
-                    {
-                        <pre style="margin:0;padding:16px;max-height:420px;overflow:auto">@Model.JsonInput</pre>
-                    }
-                    else
-                    {
-                        <table class="dprm-table">
-                            <thead><tr>@foreach (var column in Model.Columns) { <th>@column</th> }</tr></thead>
-                            <tbody>
-                                @foreach (var row in Model.Rows)
+                <section class="dprm-transform-section">
+                    <h2>Cross tables</h2>
+                    <p>Match two acquired or transformed tables by their key columns.</p>
+                    <form method="post" asp-page-handler="Join" asp-route-workspaceId="@Model.WorkspaceId" class="dprm-form-grid">
+                        <div class="dprm-field">
+                            <label>Left table</label>
+                            <select name="Join.SourceA" required>
+                                @foreach (var table in Model.SourceTables)
                                 {
-                                    <tr>@foreach (var column in Model.Columns) { <td>@(row.TryGetValue(column, out var value) ? value : "")</td> }</tr>
+                                    <option value="@table.Key">@table.Name (@table.Rows.Count rows; fields: @string.Join(", ", table.Columns))</option>
                                 }
-                            </tbody>
-                        </table>
-                    }
-                </div>
+                            </select>
+                        </div>
+                        <div class="dprm-field"><label>Left key (field name)</label><input name="Join.KeyA" required placeholder="e.g. id" /></div>
+                        <div class="dprm-field">
+                            <label>Right table</label>
+                            <select name="Join.SourceB" required>
+                                @foreach (var table in Model.SourceTables)
+                                {
+                                    <option value="@table.Key">@table.Name (@table.Rows.Count rows; fields: @string.Join(", ", table.Columns))</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="dprm-field"><label>Right key (field name)</label><input name="Join.KeyB" required placeholder="e.g. id" /></div>
+                        <div class="dprm-field">
+                            <label>Join type</label>
+                            <select name="Join.Mode">
+                                <option value="inner">Inner - matching rows only</option>
+                                <option value="left">Left - keep every left row</option>
+                            </select>
+                        </div>
+                        <div class="dprm-field"><label>Output dataset name</label><input name="Join.Name" maxlength="100" placeholder="Optional" /></div>
+                        <div class="dprm-form-actions">
+                            <button class="dprm-button dark" type="submit">CREATE JOINED DATASET</button>
+                        </div>
+                    </form>
+                </section>
 
-                <form method="post" asp-page-handler="Filter" asp-route-workspaceId="@Model.WorkspaceId" asp-route-resultId="@Model.Result?.Id" class="dprm-form-grid" style="margin-top:16px">
-                    <input type="hidden" name="JsonInput" value="@Model.JsonInput" />
-                    <div class="dprm-field"><label>Field name</label><input name="FieldName" /></div>
-                    <div class="dprm-field"><label>Contains value</label><input name="FieldValue" /></div>
-                    <div style="grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px">
-                        <button class="dprm-button" type="submit">FILTER</button>
-                    </div>
-                </form>
+                <section class="dprm-transform-section">
+                    <h2>Calculated series</h2>
+                    <p>Calculate a new numeric column from a field. Series functions use row order or an optional sort column.</p>
+                    <form method="post" asp-page-handler="Calculate" asp-route-workspaceId="@Model.WorkspaceId" class="dprm-form-grid">
+                        <div class="dprm-field">
+                            <label>Source table</label>
+                            <select name="Calculation.Source" required>
+                                @foreach (var table in Model.SourceTables)
+                                {
+                                    <option value="@table.Key">@table.Name (@table.Rows.Count rows; fields: @string.Join(", ", table.Columns))</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="dprm-field"><label>Numeric field</label><input name="Calculation.Column" required placeholder="e.g. amount" /></div>
+                        <div class="dprm-field">
+                            <label>Function</label>
+                            <select name="Calculation.Function">
+                                <option value="add">Add constant</option>
+                                <option value="subtract">Subtract constant</option>
+                                <option value="multiply">Multiply by constant</option>
+                                <option value="divide">Divide by constant</option>
+                                <option value="cumulative">Cumulative sum</option>
+                                <option value="moving-average">Moving average</option>
+                                <option value="difference">Difference from previous row</option>
+                            </select>
+                        </div>
+                        <div class="dprm-field"><label>Constant (arithmetic functions)</label><input name="Calculation.Operand" type="number" step="any" value="0" /></div>
+                        <div class="dprm-field"><label>New field name</label><input name="Calculation.NewColumn" required maxlength="100" placeholder="e.g. adjusted_amount" /></div>
+                        <div class="dprm-field"><label>Sort series by (optional field)</label><input name="Calculation.SortBy" placeholder="e.g. year" /></div>
+                        <div class="dprm-field"><label>Moving-average window (rows)</label><input name="Calculation.WindowSize" type="number" min="1" max="1000" value="3" /></div>
+                        <div class="dprm-field">
+                            <label>Series direction</label>
+                            <select name="Calculation.SortDescending">
+                                <option value="false">Ascending</option>
+                                <option value="true">Descending</option>
+                            </select>
+                        </div>
+                        <div class="dprm-field"><label>Output dataset name</label><input name="Calculation.Name" maxlength="100" placeholder="Optional" /></div>
+                        <div class="dprm-form-actions">
+                            <button class="dprm-button dark" type="submit">CALCULATE COLUMN</button>
+                        </div>
+                    </form>
+                </section>
 
-                <form method="post" asp-page-handler="Compact" asp-route-workspaceId="@Model.WorkspaceId" asp-route-resultId="@Model.Result?.Id" style="display:inline">
-                    <input type="hidden" name="JsonInput" value="@Model.JsonInput" />
-                    <button class="dprm-button dark" type="submit">NORMALIZE JSON</button>
-                </form>
+                <section class="dprm-transform-section">
+                    <h2>Group and aggregate</h2>
+                    <p>Group rows by a field and calculate a summary value for each group.</p>
+                    <form method="post" asp-page-handler="Aggregate" asp-route-workspaceId="@Model.WorkspaceId" class="dprm-form-grid">
+                        <div class="dprm-field">
+                            <label>Source table</label>
+                            <select name="Aggregate.Source" required>
+                                @foreach (var table in Model.SourceTables)
+                                {
+                                    <option value="@table.Key">@table.Name (@table.Rows.Count rows; fields: @string.Join(", ", table.Columns))</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="dprm-field"><label>Group by field</label><input name="Aggregate.GroupColumn" required placeholder="e.g. state" /></div>
+                        <div class="dprm-field">
+                            <label>Function</label>
+                            <select name="Aggregate.Function">
+                                <option value="sum">SUM</option>
+                                <option value="average">AVG</option>
+                                <option value="count">COUNT</option>
+                                <option value="min">MIN</option>
+                                <option value="max">MAX</option>
+                            </select>
+                        </div>
+                        <div class="dprm-field"><label>Numeric value field (not needed for COUNT)</label><input name="Aggregate.ValueColumn" placeholder="e.g. population" /></div>
+                        <div class="dprm-field"><label>Output dataset name</label><input name="Aggregate.Name" maxlength="100" placeholder="Optional" /></div>
+                        <div class="dprm-form-actions">
+                            <button class="dprm-button dark" type="submit">CREATE AGGREGATE</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="dprm-transform-section">
+                    <h2>Filter rows</h2>
+                    <form method="post" asp-page-handler="Filter" asp-route-workspaceId="@Model.WorkspaceId" class="dprm-form-grid">
+                        <div class="dprm-field">
+                            <label>Source table</label>
+                            <select name="Filter.Source" required>
+                                @foreach (var table in Model.SourceTables)
+                                {
+                                    <option value="@table.Key">@table.Name (@table.Rows.Count rows; fields: @string.Join(", ", table.Columns))</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="dprm-field"><label>Field to match</label><input name="Filter.Column" required /></div>
+                        <div class="dprm-field"><label>Contains value</label><input name="Filter.Contains" /></div>
+                        <div class="dprm-field"><label>Output dataset name</label><input name="Filter.Name" maxlength="100" placeholder="Optional" /></div>
+                        <div class="dprm-form-actions">
+                            <button class="dprm-button dark" type="submit">FILTER ROWS</button>
+                        </div>
+                    </form>
+                </section>
+
+                @if (Model.ActiveDataSet is not null)
+                {
+                    <section class="dprm-transform-section">
+                        <h2>@Model.ActiveDataSet.Name</h2>
+                        <p>@Model.ActiveRowCount rows · saved @Model.ActiveDataSet.CreatedAt.ToLocalTime().ToString("g")</p>
+                        @if (Model.PreviewColumns.Count > 0)
+                        {
+                            <div class="dprm-table-wrap">
+                                <table class="dprm-table">
+                                    <thead><tr>@foreach (var column in Model.PreviewColumns) { <th>@column</th> }</tr></thead>
+                                    <tbody>
+                                        @foreach (var row in Model.PreviewRows)
+                                        {
+                                            <tr>
+                                                @foreach (var column in Model.PreviewColumns)
+                                                {
+                                                    <td>@(row.TryGetValue(column, out var value) ? value.ToString() : "")</td>
+                                                }
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            @if (Model.ActiveRowCount > Model.PreviewRows.Count)
+                            {
+                                <small>Previewing the first @Model.PreviewRows.Count of @Model.ActiveRowCount rows.</small>
+                            }
+                        }
+                    </section>
+                }
             }
         </div>
     </main>
