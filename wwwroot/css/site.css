@@ -4,10 +4,10 @@
   --muted: #70757a;
   --paper: #f4f4f1;
   --white: #fff;
-  --green: #465157;
-  --lime: #d7dacf;
-  --line: #dedfdb;
-  --coral: #8d979c;
+  --accent: #51565a;
+  --accent-light: #d8dadb;
+  --line: #dedfe0;
+  --coral: #8d9295;
 }
 
 html {
@@ -65,8 +65,8 @@ button:focus-visible {
   height: 39px;
   place-items: center;
   border-radius: 50%;
-  background: var(--green);
-  color: var(--lime);
+  background: var(--accent);
+  color: var(--accent-light);
   font-size: 14px;
   font-weight: 800;
   letter-spacing: -1px;
@@ -95,7 +95,7 @@ button:focus-visible {
 
 .site-nav .nav-link:hover,
 .site-nav .nav-link:focus-visible {
-  color: var(--green) !important;
+  color: var(--accent) !important;
 }
 
 .site-nav .auth-nav {
@@ -105,7 +105,7 @@ button:focus-visible {
 .site-nav .navbar-nav .auth-nav-cta {
   padding: 10px 15px;
   border-radius: 3px;
-  background: var(--green);
+  background: var(--accent);
   color: var(--white) !important;
 }
 
@@ -152,12 +152,12 @@ body > .container {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #9a8f78;
+  background: #9a9da0;
 }
 
 .edition-date {
   margin-left: auto;
-  color: #859089;
+  color: #85898b;
 }
 
 .lead-story {
@@ -166,7 +166,7 @@ body > .container {
   grid-template-columns: 1fr 1fr;
   overflow: hidden;
   border-radius: var(--card-radius);
-  background: var(--green);
+  background: var(--accent);
   color: var(--white);
 }
 
@@ -180,7 +180,7 @@ body > .container {
 
 .eyebrow {
   margin: 0 0 14px;
-  color: #8eb29b;
+  color: #adb1b3;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .13em;
@@ -188,7 +188,7 @@ body > .container {
 }
 
 .lead-copy .eyebrow {
-  color: var(--lime);
+  color: var(--accent-light);
 }
 
 .lead-copy h1 {
@@ -201,14 +201,14 @@ body > .container {
 }
 
 .lead-copy h1 span {
-  color: var(--lime);
+  color: var(--accent-light);
   font-style: italic;
 }
 
 .lead-description {
   max-width: 380px;
   margin: 21px 0 25px;
-  color: #d0ddd4;
+  color: #d9dcdd;
   font-size: 15px;
   line-height: 1.65;
 }
@@ -226,7 +226,7 @@ body > .container {
 
 .story-link {
   padding-bottom: 7px;
-  border-bottom: 1px solid #769686;
+  border-bottom: 1px solid #9da2a4;
   color: var(--white);
 }
 
@@ -245,7 +245,7 @@ body > .container {
   position: relative;
   min-height: 390px;
   overflow: hidden;
-  background: linear-gradient(145deg, #deded5 0%, #bbbfb7 50%, #8d9692 100%);
+  background: linear-gradient(145deg, #dedfe0 0%, #bdc0c2 50%, #92979a 100%);
 }
 
 .art-sun {
@@ -293,13 +293,13 @@ body > .container {
 .art-hill-back {
   bottom: -39%;
   left: -25%;
-  background: #89948f;
+  background: #92979a;
   transform: rotate(13deg);
 }
 
 .art-hill-front {
   z-index: 2;
-  background: #535f5b;
+  background: #5d6264;
 }
 
 .art-caption {
@@ -307,7 +307,7 @@ body > .container {
   z-index: 3;
   right: 9%;
   bottom: 13%;
-  color: #e5ecd9;
+  color: #e4e5e5;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 15px;
   font-style: italic;
@@ -341,7 +341,7 @@ body > .container {
 
 .text-link {
   padding-bottom: 6px;
-  color: var(--green);
+  color: var(--accent);
 }
 
 .story-grid {
@@ -370,7 +370,7 @@ body > .container {
 }
 
 .story-art-civic {
-  background: linear-gradient(140deg, #ddd6c7, #aaa89d);
+  background: linear-gradient(140deg, #dddedd, #aaaead);
 }
 
 .art-sun-small {
@@ -389,7 +389,7 @@ body > .container {
   bottom: -25px;
   left: 13%;
   height: 86px;
-  background: #68716d;
+  background: #686d70;
   clip-path: polygon(0 26%, 50% 0, 100% 26%, 100% 100%, 0 100%);
 }
 
@@ -418,7 +418,7 @@ body > .container {
   background:
     radial-gradient(ellipse at 38% 42%, transparent 0 24%, rgba(255, 255, 255, .42) 25% 26%, transparent 27%),
     radial-gradient(ellipse at 63% 62%, transparent 0 31%, rgba(255, 255, 255, .4) 32% 33%, transparent 34%),
-    #71807b;
+    #747a7d;
   box-shadow: 0 0 0 13px rgba(255, 255, 255, .13), 0 0 0 27px rgba(255, 255, 255, .1);
   transform: translateX(-50%);
 }
@@ -445,7 +445,7 @@ body > .container {
   position: absolute;
   bottom: 0;
   width: 16%;
-  background: #626e6a;
+  background: #666b6e;
 }
 
 .business-bar-one {
@@ -456,13 +456,13 @@ body > .container {
 .business-bar-two {
   left: 42%;
   height: 60%;
-  background: #979d91;
+  background: #979b9d;
 }
 
 .business-bar-three {
   left: 66%;
   height: 82%;
-  background: #a39278;
+  background: #96999b;
 }
 
 .business-line {
@@ -471,8 +471,8 @@ body > .container {
   left: 15%;
   width: 76%;
   height: 45%;
-  border-top: 2px solid #525b58;
-  border-right: 2px solid #525b58;
+  border-top: 2px solid #555a5c;
+  border-right: 2px solid #555a5c;
   transform: skewY(-21deg) rotate(-8deg);
 }
 
@@ -482,7 +482,7 @@ body > .container {
 
 .story-category {
   margin: 0 0 11px;
-  color: var(--green);
+  color: var(--accent);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .08em;
@@ -491,7 +491,7 @@ body > .container {
 
 .story-category span {
   padding: 0 3px;
-  color: #a4aea7;
+  color: #a3a6a8;
 }
 
 .story-content h3 {
@@ -513,7 +513,7 @@ body > .container {
 }
 
 .card-link {
-  color: var(--green);
+  color: var(--accent);
   font-size: 11px;
 }
 
@@ -547,7 +547,7 @@ body > .container {
   align-items: center;
   justify-content: space-between;
   padding: 13px 0;
-  border-bottom: 1px solid #d5ddd2;
+  border-bottom: 1px solid #d5d7d8;
   color: var(--ink);
   font-family: Georgia, "Times New Roman", serif;
   font-size: 16px;
@@ -555,13 +555,13 @@ body > .container {
 }
 
 .topic-list a span {
-  color: var(--green);
+  color: var(--accent);
   font-family: "Segoe UI", Arial, sans-serif;
   font-size: 12px;
 }
 
 .topic-list a:hover {
-  color: var(--green);
+  color: var(--accent);
 }
 
 .site-footer {
@@ -577,7 +577,7 @@ body > .container {
 }
 
 .site-footer a {
-  color: var(--green);
+  color: var(--accent);
   text-decoration: none;
 }
 
@@ -633,14 +633,14 @@ body > .container {
 
 .auth-field .form-control {
   min-height: 44px;
-  border-color: #d7ded7;
+  border-color: #d7d9da;
   border-radius: 3px;
   font-size: 14px;
 }
 
 .auth-field .form-control:focus {
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(22, 75, 60, .12);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(81, 86, 90, .12);
 }
 
 .field-hint {
@@ -675,7 +675,7 @@ body > .container {
 .remember-option input {
   width: 15px;
   height: 15px;
-  accent-color: var(--green);
+  accent-color: var(--accent);
 }
 
 .auth-submit {
@@ -686,7 +686,7 @@ body > .container {
   padding: 0 16px;
   border: 0;
   border-radius: 3px;
-  background: var(--green);
+  background: var(--accent);
   color: var(--white);
   font-size: 13px;
   font-weight: 700;
@@ -704,7 +704,7 @@ body > .container {
 }
 
 .auth-switch a {
-  color: var(--green);
+  color: var(--accent);
   font-weight: 700;
   text-decoration: none;
 }
