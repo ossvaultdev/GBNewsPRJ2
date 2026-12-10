@@ -32,6 +32,10 @@
             </nav>
         </header>
         <div class="dprm-content">
+            @if (!string.IsNullOrWhiteSpace(Model.Status))
+            {
+                <div class="dprm-status error">@Model.Status</div>
+            }
             @if (TempData["DprmStatus"] is string status)
             {
                 <div class="dprm-status">@status</div>

@@ -71,7 +71,15 @@ public class AcquisitionModel : PageModel
 
     public async Task<IActionResult> OnPostSaveAsync(int? id)
     {
-        if (!ModelState.IsValid) return await LoadAsync();
+        if (!ModelState.IsValid)
+        {
+            Status = string.Join(" ", ModelState.Values
+                .SelectMany(value => value.Errors)
+                .Select(error => string.IsNullOrWhiteSpace(error.ErrorMessage)
+                    ? "One or more request fields are invalid."
+                    : error.ErrorMessage));
+            return await LoadAsync();
+        }
 
         var user = await _users.GetUserAsync(User);
         if (user is null) return Challenge();
