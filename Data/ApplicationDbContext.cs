@@ -13,4 +13,5 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<DprmWorkspace> DprmWorkspaces => Set<DprmWorkspace>();
     public DbSet<DprmApiRequest> DprmApiRequests => Set<DprmApiRequest>();
     public DbSet<DprmAcquisitionResult> DprmAcquisitionResults => Set<DprmAcquisitionResult>();
+    public DbSet<DprmTransformationDataSet> DprmTransformationDataSets => Set<DprmTransformationDataSet>();
 }

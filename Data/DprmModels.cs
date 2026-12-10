@@ -74,3 +74,22 @@ public class DprmAcquisitionResult
     public string TransformedContent { get; set; } = "{}";
     public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
 }
+
+public class DprmTransformationDataSet
+{
+    public int Id { get; set; }
+
+    [Required]
+    [MaxLength(100)]
+    public string Name { get; set; } = string.Empty;
+
+    [Required]
+    public string Content { get; set; } = "{}";
+
+    [Required]
+    public string SourceResultIds { get; set; } = string.Empty;
+
+    public int WorkspaceId { get; set; }
+    public DprmWorkspace? Workspace { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}

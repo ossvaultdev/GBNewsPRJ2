@@ -92,6 +92,15 @@ public static class DatabaseSchemaInitializer
                     "ExecutedAt" TEXT NOT NULL,
                     FOREIGN KEY ("WorkspaceId") REFERENCES "DprmWorkspaces" ("Id") ON DELETE CASCADE
                 );
+                CREATE TABLE IF NOT EXISTS "DprmTransformationDataSets" (
+                    "Id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                    "Name" TEXT NOT NULL,
+                    "Content" TEXT NOT NULL DEFAULT '{}',
+                    "SourceResultIds" TEXT NOT NULL DEFAULT '',
+                    "WorkspaceId" INTEGER NOT NULL,
+                    "CreatedAt" TEXT NOT NULL,
+                    FOREIGN KEY ("WorkspaceId") REFERENCES "DprmWorkspaces" ("Id") ON DELETE CASCADE
+                );
                 """;
             await command.ExecuteNonQueryAsync();
         }
