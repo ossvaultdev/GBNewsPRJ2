@@ -231,7 +231,10 @@ public class AcquisitionModel : PageModel
 
         using var response = await client.SendAsync(message);
         var content = await response.Content.ReadAsStringAsync();
-        if (content.Length > 100_000) content = content[..100_000];
+        if (content.Length > 2_000_000)
+        {
+            throw new InvalidOperationException("The response exceeds the 2 MB storage limit.");
+        }
 
         _db.DprmAcquisitionResults.Add(new DprmAcquisitionResult
         {

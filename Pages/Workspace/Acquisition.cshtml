@@ -63,7 +63,18 @@
                                 <td>@request.Description</td>
                                 <td>@request.Method</td>
                                 <td>
-                                    <button class="dprm-button" type="button" onclick='fillRequest(@System.Text.Json.JsonSerializer.Serialize(request))'>EDIT</button>
+                                    <button class="dprm-button" type="button"
+                                            data-id="@request.Id"
+                                            data-name="@request.Name"
+                                            data-url="@request.Url"
+                                            data-method="@request.Method"
+                                            data-headers="@request.Headers"
+                                            data-query="@request.Query"
+                                            data-description="@request.Description"
+                                            data-valid-key="@request.ValidKey"
+                                            data-start-key="@request.StartKey"
+                                            data-end-key="@request.EndKey"
+                                            onclick="fillRequestFromButton(this)">EDIT</button>
                                     <form method="post" asp-page-handler="Execute" asp-route-workspaceId="@Model.WorkspaceId" style="display:inline">
                                         <button class="dprm-button dark" type="submit" name="id" value="@request.Id">EXECUTE</button>
                                     </form>
@@ -90,7 +101,7 @@
                                     <td>@result.RequestName</td>
                                     <td>@result.StatusCode</td>
                                     <td>@result.ExecutedAt.ToLocalTime().ToString("g")</td>
-                                    <td><pre style="max-width:600px;max-height:120px;overflow:auto;margin:0">@result.TransformedContent</pre></td>
+                                    <td><pre style="max-width:600px;max-height:120px;overflow:auto;margin:0">@result.TransformedContent.Substring(0, Math.Min(result.TransformedContent.Length, 1200))</pre></td>
                                 </tr>
                             }
                         </tbody>
@@ -128,17 +139,17 @@ function openRequest() {
   document.getElementById("RequestMethod").value = "GET";
   requestDialog.showModal();
 }
-function fillRequest(request) {
-  document.getElementById("RequestId").value = request.Id;
-  document.getElementById("RequestName").value = request.Name;
-  document.getElementById("RequestUrl").value = request.Url;
-  document.getElementById("RequestMethod").value = request.Method;
-  document.getElementById("RequestHeaders").value = request.Headers;
-  document.getElementById("RequestQuery").value = request.Query;
-  document.getElementById("RequestDescription").value = request.Description;
-  document.getElementById("RequestValidKey").value = request.ValidKey;
-  document.getElementById("RequestStartKey").value = request.StartKey;
-  document.getElementById("RequestEndKey").value = request.EndKey;
+function fillRequestFromButton(button) {
+  document.getElementById("RequestId").value = button.dataset.id;
+  document.getElementById("RequestName").value = button.dataset.name;
+  document.getElementById("RequestUrl").value = button.dataset.url;
+  document.getElementById("RequestMethod").value = button.dataset.method;
+  document.getElementById("RequestHeaders").value = button.dataset.headers;
+  document.getElementById("RequestQuery").value = button.dataset.query;
+  document.getElementById("RequestDescription").value = button.dataset.description;
+  document.getElementById("RequestValidKey").value = button.dataset.validKey;
+  document.getElementById("RequestStartKey").value = button.dataset.startKey;
+  document.getElementById("RequestEndKey").value = button.dataset.endKey;
   requestDialog.showModal();
 }
 </script>
