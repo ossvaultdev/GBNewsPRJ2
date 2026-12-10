@@ -5,8 +5,10 @@ namespace GBNews_PRJ1.Pages;
 
 public class IndexModel : PageModel
 {
-    public void OnGet()
+    public IActionResult OnGet()
     {
-
+        return User.Identity?.IsAuthenticated == true
+            ? RedirectToPage("/Workspace/Index")
+            : Page();
     }
 }

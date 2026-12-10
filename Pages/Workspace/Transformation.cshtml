@@ -1,0 +1,86 @@
+@page
+@model GBNews_PRJ1.Pages.Workspace.TransformationModel
+@{
+    ViewData["Title"] = "Transformation";
+}
+
+<div class="dprm-shell">
+    <aside class="dprm-sidebar">
+        <h2>@Model.Workspace?.Name</h2>
+        <a asp-page="/Workspace/Index" asp-route-workspaceId="@Model.WorkspaceId">WORKSPACES</a>
+    </aside>
+    <main class="dprm-main">
+        <header class="dprm-stagebar">
+            <nav>
+                <a asp-page="/Workspace/Acquisition" asp-route-workspaceId="@Model.WorkspaceId">ACQUISITION</a>
+                <a asp-page="/Workspace/Transformation" asp-route-workspaceId="@Model.WorkspaceId" class="selected">TRANSFORMATION</a>
+                @if (Model.Workspace?.TransformationCompleted == true)
+                {
+                    <a asp-page="/Workspace/Exploitation" asp-route-workspaceId="@Model.WorkspaceId">EXPLOITATION</a>
+                }
+                else
+                {
+                    <span class="disabled">EXPLOITATION</span>
+                }
+            </nav>
+        </header>
+        <div class="dprm-content">
+            @if (!string.IsNullOrEmpty(Model.Status))
+            {
+                <div class="dprm-status">@Model.Status</div>
+            }
+            <div class="dprm-title-row">
+                <h1>TRANSFORMATION - @Model.Workspace?.Name</h1>
+            </div>
+            @if (Model.Results.Count == 0)
+            {
+                <div class="dprm-empty">Execute at least one acquisition request first.</div>
+            }
+            else
+            {
+                <div class="dprm-tabs">
+                    @foreach (var result in Model.Results)
+                    {
+                        <a class="dprm-tab @(result.Id == Model.Result?.Id ? "selected" : "")"
+                           asp-page="/Workspace/Transformation"
+                           asp-route-workspaceId="@Model.WorkspaceId"
+                           asp-route-resultId="@result.Id">@result.RequestName</a>
+                    }
+                </div>
+
+                <div class="dprm-table-wrap">
+                    @if (Model.Columns.Count == 0)
+                    {
+                        <pre style="margin:0;padding:16px;max-height:420px;overflow:auto">@Model.JsonInput</pre>
+                    }
+                    else
+                    {
+                        <table class="dprm-table">
+                            <thead><tr>@foreach (var column in Model.Columns) { <th>@column</th> }</tr></thead>
+                            <tbody>
+                                @foreach (var row in Model.Rows)
+                                {
+                                    <tr>@foreach (var column in Model.Columns) { <td>@(row.TryGetValue(column, out var value) ? value : "")</td> }</tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+
+                <form method="post" asp-page-handler="Filter" asp-route-workspaceId="@Model.WorkspaceId" asp-route-resultId="@Model.Result?.Id" class="dprm-form-grid" style="margin-top:16px">
+                    <input type="hidden" name="JsonInput" value="@Model.JsonInput" />
+                    <div class="dprm-field"><label>Field name</label><input name="FieldName" /></div>
+                    <div class="dprm-field"><label>Contains value</label><input name="FieldValue" /></div>
+                    <div style="grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px">
+                        <button class="dprm-button" type="submit">FILTER</button>
+                    </div>
+                </form>
+
+                <form method="post" asp-page-handler="Compact" asp-route-workspaceId="@Model.WorkspaceId" asp-route-resultId="@Model.Result?.Id" style="display:inline">
+                    <input type="hidden" name="JsonInput" value="@Model.JsonInput" />
+                    <button class="dprm-button dark" type="submit">NORMALIZE JSON</button>
+                </form>
+            }
+        </div>
+    </main>
+</div>

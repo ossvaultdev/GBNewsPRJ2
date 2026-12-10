@@ -9,4 +9,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         : base(options)
     {
     }
+
+    public DbSet<DprmWorkspace> DprmWorkspaces => Set<DprmWorkspace>();
+    public DbSet<DprmApiRequest> DprmApiRequests => Set<DprmApiRequest>();
+    public DbSet<DprmAcquisitionResult> DprmAcquisitionResults => Set<DprmAcquisitionResult>();
 }

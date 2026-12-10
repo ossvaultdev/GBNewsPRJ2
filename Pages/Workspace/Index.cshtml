@@ -1,0 +1,92 @@
+@page
+@model GBNews_PRJ1.Pages.Workspace.IndexModel
+@{
+    ViewData["Title"] = "Workspaces";
+}
+
+<div class="dprm-shell">
+    <aside class="dprm-sidebar">
+        <h2>Workspaces</h2>
+        <form method="post" asp-page-handler="Create">
+            <input type="hidden" asp-for="Input.Name" id="WorkspaceNameInput" />
+            <button type="button" class="new-workspace" onclick="createWorkspace()">ADD WORKSPACE</button>
+        </form>
+        @foreach (var workspace in Model.Workspaces)
+        {
+            <form method="get">
+                <input type="hidden" name="workspaceId" value="@workspace.Id" />
+                <button type="submit">@workspace.Name</button>
+            </form>
+        }
+        @if (Model.ActiveWorkspace is not null)
+        {
+            <form method="post" asp-page-handler="Delete">
+                <input type="hidden" name="id" value="@Model.ActiveWorkspace.Id" />
+                <button type="submit" class="danger" onclick="return confirm('Delete this workspace?')">REMOVE ACTIVE</button>
+            </form>
+        }
+    </aside>
+    <main class="dprm-main">
+        <header class="dprm-stagebar">
+            <nav>
+                @if (Model.ActiveWorkspace is not null)
+                {
+                    <a asp-page="/Workspace/Acquisition" asp-route-workspaceId="@Model.ActiveWorkspace.Id" class="selected">ACQUISITION</a>
+                    @if (Model.ActiveWorkspace.AcquisitionCompleted)
+                    {
+                        <a asp-page="/Workspace/Transformation" asp-route-workspaceId="@Model.ActiveWorkspace.Id">TRANSFORMATION</a>
+                    }
+                    else
+                    {
+                        <span class="disabled">TRANSFORMATION</span>
+                    }
+                    @if (Model.ActiveWorkspace.TransformationCompleted)
+                    {
+                        <a asp-page="/Workspace/Exploitation" asp-route-workspaceId="@Model.ActiveWorkspace.Id">EXPLOITATION</a>
+                    }
+                    else
+                    {
+                        <span class="disabled">EXPLOITATION</span>
+                    }
+                }
+                else
+                {
+                    <span class="disabled">ACQUISITION</span>
+                    <span class="disabled">TRANSFORMATION</span>
+                    <span class="disabled">EXPLOITATION</span>
+                }
+            </nav>
+        </header>
+        <div class="dprm-content">
+            @if (TempData["DprmStatus"] is string status)
+            {
+                <div class="dprm-status error">@status</div>
+            }
+            @if (Model.ActiveWorkspace is null)
+            {
+                <div class="dprm-empty">
+                    <h1>No active workspace</h1>
+                    <p>Create a workspace to begin acquisition.</p>
+                </div>
+            }
+            else
+            {
+                <div class="dprm-title-row">
+                    <h1>WORKSPACE: @Model.ActiveWorkspace.Name</h1>
+                </div>
+                <div class="dprm-status">
+                    Choose Acquisition to create and execute web API requests.
+                </div>
+            }
+        </div>
+    </main>
+</div>
+
+<script>
+function createWorkspace() {
+  const name = prompt("Workspace name (4-15 characters):");
+  if (!name) return;
+  document.getElementById("WorkspaceNameInput").value = name;
+  document.querySelector('form[method="post"] button.new-workspace').closest("form").submit();
+}
+</script>

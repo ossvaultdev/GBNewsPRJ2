@@ -46,6 +46,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddRazorPages();
+builder.Services.AddHttpClient();
 
 var app = builder.Build();
 
@@ -59,6 +60,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     await dbContext.Database.EnsureCreatedAsync();
     await DatabaseSchemaInitializer.EnsureUserProfileColumnsAsync(dbContext);
+    await DatabaseSchemaInitializer.EnsureDprmTablesAsync(dbContext);
 }
 
 if (!app.Environment.IsDevelopment())
