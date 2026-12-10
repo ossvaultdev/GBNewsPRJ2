@@ -1,4 +1,4 @@
-# GBNews_PRJ1
+# GBNews_PRJ2
 
 Application web d'actualités développée avec **C# (.NET 10)**, **Razor Pages** et une base de données **SQLite**, conçue sous Visual Studio Code avec l'assistance de l'IA.
 
