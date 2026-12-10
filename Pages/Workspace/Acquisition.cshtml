@@ -41,11 +41,8 @@
             </div>
 
             <button class="dprm-button" type="button" onclick="openRequest()">ADD NEW</button>
-            <form method="post" asp-page-handler="Execute" asp-route-workspaceId="@Model.WorkspaceId" style="display:inline">
-                @foreach (var request in Model.Requests)
-                {
-                    <button class="dprm-button" type="submit" name="id" value="@request.Id">EXECUTE @request.Name</button>
-                }
+            <form method="post" asp-page-handler="ExecuteAll" asp-route-workspaceId="@Model.WorkspaceId" style="display:inline">
+                <button class="dprm-button" type="submit">EXECUTE ALL</button>
             </form>
 
             <div class="dprm-table-wrap" style="margin-top:12px">
@@ -67,6 +64,9 @@
                                 <td>@request.Method</td>
                                 <td>
                                     <button class="dprm-button" type="button" onclick='fillRequest(@System.Text.Json.JsonSerializer.Serialize(request))'>EDIT</button>
+                                    <form method="post" asp-page-handler="Execute" asp-route-workspaceId="@Model.WorkspaceId" style="display:inline">
+                                        <button class="dprm-button dark" type="submit" name="id" value="@request.Id">EXECUTE</button>
+                                    </form>
                                     <form method="post" asp-page-handler="Delete" asp-route-workspaceId="@Model.WorkspaceId" style="display:inline">
                                         <button class="dprm-button danger" type="submit" name="id" value="@request.Id" onclick="return confirm('Delete this request?')">DELETE</button>
                                     </form>
@@ -129,7 +129,6 @@ function openRequest() {
   requestDialog.showModal();
 }
 function fillRequest(request) {
-  document.getElementId?.("RequestId");
   document.getElementById("RequestId").value = request.Id;
   document.getElementById("RequestName").value = request.Name;
   document.getElementById("RequestUrl").value = request.Url;

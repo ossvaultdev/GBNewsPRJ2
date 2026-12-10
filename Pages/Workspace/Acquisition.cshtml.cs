@@ -131,6 +131,50 @@ public class AcquisitionModel : PageModel
         return RedirectToPage(new { workspaceId = WorkspaceId });
     }
 
+    public async Task<IActionResult> OnPostExecuteAllAsync()
+    {
+        var user = await _users.GetUserAsync(User);
+        if (user is null) return Challenge();
+
+        var workspace = await _db.DprmWorkspaces
+            .FirstOrDefaultAsync(x => x.Id == WorkspaceId && x.UserId == user.Id);
+        if (workspace is null) return RedirectToPage("/Workspace/Index");
+
+        var requests = await _db.DprmApiRequests
+            .Where(x => x.WorkspaceId == workspace.Id)
+            .ToListAsync();
+        if (requests.Count == 0)
+        {
+            TempData["DprmStatus"] = "Add at least one API request before executing all.";
+            return RedirectToPage(new { workspaceId = WorkspaceId });
+        }
+
+        var successCount = 0;
+        foreach (var request in requests)
+        {
+            try
+            {
+                var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(30);
+                await ExecuteRequestAsync(client, request);
+                successCount++;
+            }
+            catch (Exception ex)
+            {
+                TempData["DprmStatus"] = $"One or more requests failed. Last error: {ex.Message}";
+            }
+        }
+
+        workspace.AcquisitionCompleted = successCount > 0;
+        await _db.SaveChangesAsync();
+        if (successCount > 0)
+        {
+            TempData["DprmStatus"] = $"{successCount} API request(s) executed.";
+        }
+
+        return RedirectToPage(new { workspaceId = WorkspaceId });
+    }
+
     public async Task<IActionResult> OnPostExecuteAsync(int id)
     {
         var user = await _users.GetUserAsync(User);
@@ -145,40 +189,8 @@ public class AcquisitionModel : PageModel
         {
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(30);
-            using var message = new HttpRequestMessage(new HttpMethod(request.Method), request.Url);
-
-            foreach (var line in request.Headers.Split('\n', StringSplitOptions.RemoveEmptyEntries))
-            {
-                var separator = line.IndexOf(':');
-                if (separator > 0)
-                {
-                    var name = line[..separator].Trim();
-                    var value = line[(separator + 1)..].Trim();
-                    if (!message.Headers.TryAddWithoutValidation(name, value))
-                    {
-                        message.Content ??= new StringContent(string.Empty);
-                        message.Content.Headers.TryAddWithoutValidation(name, value);
-                    }
-                }
-            }
-
-            using var response = await client.SendAsync(message);
-            var content = await response.Content.ReadAsStringAsync();
-            if (content.Length > 100_000) content = content[..100_000];
-
-            _db.DprmAcquisitionResults.Add(new DprmAcquisitionResult
-            {
-                WorkspaceId = request.WorkspaceId,
-                RequestId = request.Id,
-                RequestName = request.Name,
-                StatusCode = (int)response.StatusCode,
-                Content = content,
-                TransformedContent = content
-            });
-
-            request.Workspace!.AcquisitionCompleted = true;
-            await _db.SaveChangesAsync();
-            TempData["DprmStatus"] = $"Request executed: HTTP {(int)response.StatusCode}.";
+            var statusCode = await ExecuteRequestAsync(client, request);
+            TempData["DprmStatus"] = $"Request executed: HTTP {statusCode}.";
         }
         catch (Exception ex)
         {
@@ -186,6 +198,63 @@ public class AcquisitionModel : PageModel
         }
 
         return RedirectToPage(new { workspaceId = WorkspaceId });
+    }
+
+    private async Task<int> ExecuteRequestAsync(HttpClient client, DprmApiRequest request)
+    {
+        var targetUrl = request.Url;
+        if (!string.IsNullOrWhiteSpace(request.Query))
+        {
+            var uri = new UriBuilder(request.Url);
+            var existingQuery = uri.Query.TrimStart('?');
+            var query = request.Query.Trim().TrimStart('?');
+            uri.Query = string.IsNullOrEmpty(existingQuery)
+                ? query
+                : $"{existingQuery}&{query}";
+            targetUrl = uri.Uri.AbsoluteUri;
+        }
+
+        using var message = new HttpRequestMessage(new HttpMethod(request.Method), targetUrl);
+        foreach (var line in request.Headers.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var separator = line.IndexOf(':');
+            if (separator <= 0) continue;
+
+            var name = line[..separator].Trim();
+            var value = line[(separator + 1)..].Trim();
+            if (!message.Headers.TryAddWithoutValidation(name, value))
+            {
+                message.Content ??= new StringContent(string.Empty);
+                message.Content.Headers.TryAddWithoutValidation(name, value);
+            }
+        }
+
+        using var response = await client.SendAsync(message);
+        var content = await response.Content.ReadAsStringAsync();
+        if (content.Length > 100_000) content = content[..100_000];
+
+        _db.DprmAcquisitionResults.Add(new DprmAcquisitionResult
+        {
+            WorkspaceId = request.WorkspaceId,
+            RequestId = request.Id,
+            RequestName = request.Name,
+            StatusCode = (int)response.StatusCode,
+            Content = content,
+            TransformedContent = content
+        });
+
+        if (request.Workspace is not null)
+        {
+            request.Workspace.AcquisitionCompleted = true;
+        }
+        else
+        {
+            var workspace = await _db.DprmWorkspaces.FindAsync(request.WorkspaceId);
+            if (workspace is not null) workspace.AcquisitionCompleted = true;
+        }
+
+        await _db.SaveChangesAsync();
+        return (int)response.StatusCode;
     }
 
     public class ApiRequestInput
