@@ -98,6 +98,16 @@ body > .container {
   justify-content: space-between;
 }
 
+.site-footer-compact,
+.site-footer-compact .container {
+  min-height: 42px;
+}
+
+.site-footer-compact .container {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
 .site-footer a { color: #fff; text-decoration: none; }
 
 .dprm-landing {
